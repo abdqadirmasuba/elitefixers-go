@@ -1,0 +1,38 @@
+-- name: GetUser :one
+SELECT * FROM users 
+WHERE user_id = $1 LIMIT 1;
+
+-- name: GetUserByEmail :one
+SELECT * FROM users 
+WHERE email = $1 LIMIT 1;
+
+-- name: CreateUser :one
+INSERT INTO users (
+    email, phone, password_hash, role, first_name, last_name, avatar_url
+) VALUES (
+    $1, $2, $3, $4, $5, $6, $7
+) RETURNING *;
+
+-- name: UpdateUser :one
+UPDATE users 
+SET 
+    email = $2,
+    phone = $3,
+    first_name = $4,
+    last_name = $5,
+    avatar_url = $6,
+    updated_at = now()
+WHERE user_id = $1 
+RETURNING *;
+
+-- name: UpdateUserVerification :one
+UPDATE users 
+SET is_verified = $2, updated_at = now() 
+WHERE user_id = $1 
+RETURNING *;
+
+-- name: ListUsersByRole :many
+SELECT * FROM users 
+WHERE role = $1 
+ORDER BY created_at DESC 
+LIMIT $2 OFFSET $3;
